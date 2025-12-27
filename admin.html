@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель | UniSchedule</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --sidebar-width: 250px; }
+        body { background-color: #f4f7f6; }
+        #sidebar { width: var(--sidebar-width); height: 100vh; position: fixed; background: #2c3e50; color: white; }
+        #main-content { margin-left: var(--sidebar-width); padding: 20px; }
+        .nav-link { color: #bdc3c7; transition: 0.3s; }
+        .nav-link:hover, .nav-link.active { color: white; background: #34495e; }
+        .card { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); }
+    </style>
+</head>
+<body>
+
+<div id="sidebar" class="d-flex flex-column p-3">
+    <h4>UniAdmin</h4>
+    <hr>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="#" class="nav-link active" onclick="switchTab('lessons')"><i class="bi bi-calendar3 me-2"></i>Расписание</a>
+        </li>
+        <li><a href="#" class="nav-link" onclick="switchTab('groups')"><i class="bi bi-people me-2"></i>Группы</a></li>
+        <li><a href="#" class="nav-link" onclick="switchTab('teachers')"><i class="bi bi-person-badge me-2"></i>Преподаватели</a></li>
+        <li><a href="#" class="nav-link" onclick="switchTab('subjects')"><i class="bi bi-book me-2"></i>Предметы</a></li>
+        <li><a href="#" class="nav-link" onclick="switchTab('classrooms')"><i class="bi bi-door-open me-2"></i>Аудитории</a></li>
+    </ul>
+    <hr>
+    <button class="btn btn-danger btn-sm">Выйти</button>
+</div>
+
+<div id="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 id="pageTitle">Управление расписанием</h2>
+        <button class="btn btn-primary" onclick="openCreateModal()">
+            <i class="bi bi-plus-lg me-2"></i>Добавить запись
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead id="tableHead">
+                        </thead>
+                    <tbody id="tableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lessonModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Занятие</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="lessonForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Группа</label>
+                            <select class="form-select" name="group" id="formGroup" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Предмет</label>
+                            <select class="form-select" name="subject" id="formSubject" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Преподаватель</label>
+                            <select class="form-select" name="teacher" id="formTeacher" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Аудитория</label>
+                            <select class="form-select" name="classroom" id="formClassroom" required></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">День недели</label>
+                            <select class="form-select" name="dayOfWeek">
+                                <option value="MONDAY">Понедельник</option>
+                                <option value="TUESDAY">Вторник</option>
+                                <option value="WEDNESDAY">Среда</option>
+                                <option value="THURSDAY">Четверг</option>
+                                <option value="FRIDAY">Пятница</option>
+                                <option value="SATURDAY">Суббота</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Начало</label>
+                            <input type="time" class="form-control" name="startTime" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Конец</label>
+                            <input type="time" class="form-control" name="endTime" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Тип занятия (Лекция/Практика)</label>
+                            <input type="text" class="form-control" name="lessonType" placeholder="Напр. Лекция">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveLesson()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Имитация API и текущего состояния
+    let currentTab = 'lessons';
+    const API_BASE = '/api/v1'; // Ваш будущий URL
+
+    // Конфигурация полей для таблиц
+    const tableConfigs = {
+        lessons: { title: 'Расписание', cols: ['Группа', 'Предмет', 'Преподаватель', 'Время', 'Аудитория'] },
+        groups: { title: 'Группы', cols: ['Название', 'Курс'] },
+        teachers: { title: 'Преподаватели', cols: ['ФИО', 'Кафедра'] },
+        subjects: { title: 'Предметы', cols: ['Название'] },
+        classrooms: { title: 'Аудитории', cols: ['Название'] }
+    };
+
+    function switchTab(tab) {
+        currentTab = tab;
+        // Обновляем UI
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        event.target.closest('.nav-link').classList.add('active');
+        document.getElementById('pageTitle').innerText = tableConfigs[tab].title;
+        
+        renderTableHead(tableConfigs[tab].cols);
+        loadData(tab);
+    }
+
+    function renderTableHead(cols) {
+        let html = '<tr>';
+        cols.forEach(c => html += `<th>${c}</th>`);
+        html += '<th class="text-end">Действия</th></tr>';
+        document.getElementById('tableHead').innerHTML = html;
+    }
+
+    // Загрузка данных (заглушка)
+    async function loadData(entity) {
+        console.log(`Запрос к ${API_BASE}/${entity}`);
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Загрузка...</td></tr>';
+
+        // Имитация задержки сети и данных
+        setTimeout(() => {
+            tbody.innerHTML = ''; // Очищаем
+            // Пример отрисовки одной строки
+            const row = `<tr>
+                <td>ИВТ-11</td>
+                <td>Математика</td>
+                <td>Иванов И.И.</td>
+                <td>Пн, 09:00</td>
+                <td>402</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${entity}', 1)"><i class="bi bi-trash"></i></button>
+                </td>
+            </tr>`;
+            tbody.innerHTML = row;
+        }, 500);
+    }
+
+    function openCreateModal() {
+        if(currentTab === 'lessons') {
+            const modal = new bootstrap.Modal(document.getElementById('lessonModal'));
+            // Здесь нужно загрузить списки групп, учителей и т.д. в select-ы
+            modal.show();
+        } else {
+            alert('Модалки для других сущностей делаются по аналогии');
+        }
+    }
+
+    function deleteItem(entity, id) {
+        if(confirm('Удалить эту запись?')) {
+            console.log(`DELETE ${API_BASE}/${entity}/${id}`);
+            loadData(entity); // Обновить таблицу
+        }
+    }
+
+    function saveLesson() {
+        const form = document.getElementById('lessonForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        console.log('Отправка на бэкенд:', data);
+        bootstrap.Modal.getInstance(document.getElementById('lessonModal')).hide();
+        // fetch(url, { method: 'POST', body: JSON.stringify(data) ... })
+    }
+
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', () => switchTab('lessons'));
+</script>
+</body>
+</html>
