@@ -1,6 +1,6 @@
 async function apiGet(url) {
     try {
-        const resp = await fetch(API_BASE + url);
+        const resp = await authFetch(API_BASE + url);
         if (!resp.ok) {
             const errorData = await resp.json().catch(() => ({}));
             console.error(`Ошибка ${resp.status}:`, errorData);
@@ -12,6 +12,7 @@ async function apiGet(url) {
         throw err;
     }
 }
+
 
 async function loadGroups() {
     allGroups = await apiGet("/groups");

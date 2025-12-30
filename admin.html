@@ -17,6 +17,12 @@
     </style>
 </head>
 <body>
+    <script>
+const token = localStorage.getItem('token');
+if (!token) {
+    window.location.href = '/login.html';
+}
+</script>
 
 <div id="sidebar" class="d-flex flex-column p-3">
     <h4>UniAdmin</h4>

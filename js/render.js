@@ -13,15 +13,35 @@ function renderSchedule(lessons) {
         activeDay = map[today] || lessons[0].dayOfWeek;
     }
 
-    renderTabs();
-    renderDay(activeDay);
+    renderView();
 }
 
-function renderTabs() {
+function renderView() {
     let html = `
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <ul class="nav nav-tabs">
+        <div class="d-flex justify-content-end mb-3">
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary ${viewMode === 'cards' ? 'active' : ''}"
+                        onclick="switchView('cards')">Карточки</button>
+                <button class="btn btn-outline-secondary ${viewMode === 'table' ? 'active' : ''}"
+                        onclick="switchView('table')">Таблица</button>
+            </div>
+        </div>
+        <div id="scheduleContent"></div>
     `;
+
+    scheduleOutput.innerHTML = html;
+
+    if (viewMode === 'cards') {
+        renderCardsView();
+    } else {
+        renderTable();
+    }
+}
+
+function renderCardsView() {
+    const container = document.getElementById('scheduleContent');
+
+    let html = `<ul class="nav nav-tabs mb-3">`;
 
     Object.entries(DAYS).forEach(([key, label]) => {
         const hasLessons = cachedLessons.some(l => l.dayOfWeek === key);
@@ -36,37 +56,19 @@ function renderTabs() {
             </li>`;
     });
 
-    html += `
-            </ul>
+    html += `</ul><div id="dayContent" class="row"></div>`;
 
-            <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-secondary ${viewMode === 'cards' ? 'active' : ''}"
-                        onclick="switchView('cards')">Карточки</button>
-                <button class="btn btn-outline-secondary ${viewMode === 'table' ? 'active' : ''}"
-                        onclick="switchView('table')">Таблица</button>
-            </div>
-        </div>
-
-        <div id="dayContent" class="row"></div>
-    `;
-
-    scheduleOutput.innerHTML = html;
+    container.innerHTML = html;
+    renderDay(activeDay);
 }
 
 function switchView(mode) {
     viewMode = mode;
-    renderTabs();
-
-    if (viewMode === 'cards') {
-        renderDay(activeDay);
-    } else {
-        renderTable();
-    }
+    renderView();
 }
 
-
 function renderTable() {
-    const container = document.getElementById('dayContent');
+    const container = document.getElementById('scheduleContent');
 
     // 1. уникальные времена
     const times = [...new Set(cachedLessons.map(l => l.startTime))]
@@ -89,7 +91,10 @@ function renderTable() {
     `;
 
     Object.entries(DAYS).forEach(([key, label]) => {
-        html += `<th>${label}</th>`;
+        const hasLessons = cachedLessons.some(l => l.dayOfWeek === key);
+        if (hasLessons) {
+            html += `<th>${label}</th>`;
+        }
     });
 
     html += `</tr></thead><tbody>`;
@@ -98,6 +103,9 @@ function renderTable() {
         html += `<tr><th>${time}</th>`;
 
         Object.keys(DAYS).forEach(day => {
+            const hasLessons = cachedLessons.some(l => l.dayOfWeek === day);
+            if (!hasLessons) return;
+
             const lesson = matrix[time][day];
             if (!lesson) {
                 html += `<td class="text-muted">—</td>`;
@@ -121,11 +129,15 @@ function renderTable() {
     container.innerHTML = html;
 }
 
-
 function switchDay(day) {
     activeDay = day;
-    renderTabs();
     renderDay(day);
+    
+    // обновляем только активную вкладку
+    document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
 }
 
 function renderDay(dayKey) {
