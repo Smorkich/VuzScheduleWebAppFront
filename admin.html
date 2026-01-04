@@ -37,12 +37,18 @@ if (!token) {
         <li><a href="#" class="nav-link" onclick="switchTab('classrooms')"><i class="bi bi-door-open me-2"></i>Аудитории</a></li>
     </ul>
     <hr>
-    <button class="btn btn-danger btn-sm">Выйти</button>
+    <button class="btn btn-danger btn-sm" id="logout-btn" onclick="logout()">Выйти</button>
 </div>
 
 <div id="main-content">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 id="pageTitle">Управление расписанием</h2>
+        <div id="lessonFilters" class="mb-3 d-none">
+    <label class="form-label">Группа</label>
+    <select class="form-select" id="lessonGroupSelect">
+        <option value="">Выберите группу</option>
+    </select>
+</div>
         <button class="btn btn-primary" onclick="openCreateModal()">
             <i class="bi bi-plus-lg me-2"></i>Добавить запись
         </button>
@@ -123,92 +129,18 @@ if (!token) {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Имитация API и текущего состояния
-    let currentTab = 'lessons';
-    const API_BASE = '/api/v1'; // Ваш будущий URL
 
-    // Конфигурация полей для таблиц
-    const tableConfigs = {
-        lessons: { title: 'Расписание', cols: ['Группа', 'Предмет', 'Преподаватель', 'Время', 'Аудитория'] },
-        groups: { title: 'Группы', cols: ['Название', 'Курс'] },
-        teachers: { title: 'Преподаватели', cols: ['ФИО', 'Кафедра'] },
-        subjects: { title: 'Предметы', cols: ['Название'] },
-        classrooms: { title: 'Аудитории', cols: ['Название'] }
-    };
+<script src="/js/common/jwt.js"></script>
+<script src="/js/common/login.js"></script>
+<script src="/js/common/authFetch.js"></script>
+<script src="/js/common/api.js"></script>
 
-    function switchTab(tab) {
-        currentTab = tab;
-        // Обновляем UI
-        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-        event.target.closest('.nav-link').classList.add('active');
-        document.getElementById('pageTitle').innerText = tableConfigs[tab].title;
-        
-        renderTableHead(tableConfigs[tab].cols);
-        loadData(tab);
-    }
+<script src="/js/admin/adminState.js"></script>
+<script src="/js/admin/adminApi.js"></script>
+<script src="/js/admin/adminRender.js"></script>
+<script src="/js/admin/admin.js"></script>
 
-    function renderTableHead(cols) {
-        let html = '<tr>';
-        cols.forEach(c => html += `<th>${c}</th>`);
-        html += '<th class="text-end">Действия</th></tr>';
-        document.getElementById('tableHead').innerHTML = html;
-    }
 
-    // Загрузка данных (заглушка)
-    async function loadData(entity) {
-        console.log(`Запрос к ${API_BASE}/${entity}`);
-        const tbody = document.getElementById('tableBody');
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Загрузка...</td></tr>';
 
-        // Имитация задержки сети и данных
-        setTimeout(() => {
-            tbody.innerHTML = ''; // Очищаем
-            // Пример отрисовки одной строки
-            const row = `<tr>
-                <td>ИВТ-11</td>
-                <td>Математика</td>
-                <td>Иванов И.И.</td>
-                <td>Пн, 09:00</td>
-                <td>402</td>
-                <td class="text-end">
-                    <button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${entity}', 1)"><i class="bi bi-trash"></i></button>
-                </td>
-            </tr>`;
-            tbody.innerHTML = row;
-        }, 500);
-    }
-
-    function openCreateModal() {
-        if(currentTab === 'lessons') {
-            const modal = new bootstrap.Modal(document.getElementById('lessonModal'));
-            // Здесь нужно загрузить списки групп, учителей и т.д. в select-ы
-            modal.show();
-        } else {
-            alert('Модалки для других сущностей делаются по аналогии');
-        }
-    }
-
-    function deleteItem(entity, id) {
-        if(confirm('Удалить эту запись?')) {
-            console.log(`DELETE ${API_BASE}/${entity}/${id}`);
-            loadData(entity); // Обновить таблицу
-        }
-    }
-
-    function saveLesson() {
-        const form = document.getElementById('lessonForm');
-        const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
-        
-        console.log('Отправка на бэкенд:', data);
-        bootstrap.Modal.getInstance(document.getElementById('lessonModal')).hide();
-        // fetch(url, { method: 'POST', body: JSON.stringify(data) ... })
-    }
-
-    // Инициализация при загрузке
-    document.addEventListener('DOMContentLoaded', () => switchTab('lessons'));
-</script>
 </body>
 </html>
