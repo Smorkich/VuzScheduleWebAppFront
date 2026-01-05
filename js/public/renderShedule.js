@@ -7,11 +7,22 @@ function renderSchedule(lessons) {
 
     cachedLessons = lessons;
 
-    const today = new Date().getDay();
-    const map = {1:'MONDAY',2:'TUESDAY',3:'WEDNESDAY',4:'THURSDAY',5:'FRIDAY',6:'SATURDAY'};
-    activeDay = map[today] && lessons.some(l => l.dayOfWeek === map[today])
-        ? map[today]
+const weekOffset = parseInt(document.querySelector('input[name="weekOffset"]:checked').value);
+const now = new Date();
+const map = {1:'MONDAY', 2:'TUESDAY', 3:'WEDNESDAY', 4:'THURSDAY', 5:'FRIDAY', 6:'SATURDAY', 0:'SUNDAY'};
+
+if (weekOffset === 0) {
+    // Если неделя текущая — ищем сегодняшний день
+    const currentDayName = map[now.getDay()];
+    activeDay = lessons.some(l => l.dayOfWeek === currentDayName) 
+        ? currentDayName 
         : lessons[0].dayOfWeek;
+} else {
+    // Если неделя следующая — всегда открываем Понедельник (или первый доступный день)
+    activeDay = lessons.some(l => l.dayOfWeek === 'MONDAY') 
+        ? 'MONDAY' 
+        : lessons[0].dayOfWeek;
+}
 
     renderView();
 }
@@ -47,11 +58,14 @@ function renderCardsView() {
     Object.entries(DAYS).forEach(([key, label]) => {
         if (!cachedLessons.some(l => l.dayOfWeek === key)) return;
 
-        html += `
-            <li class="nav-item">
-                <button class="nav-link ${activeDay === key ? 'active' : ''}"
-                        onclick="switchDay('${key}')">${label}</button>
-            </li>`;
+       html += `
+    <li class="nav-item">
+        <button class="nav-link ${activeDay === key ? 'active' : ''}"
+                onclick="switchDay('${key}')">
+            ${label} <br>
+            <small style="font-size: 0.7em opacity: 0.8">${getDateForDay(key)}</small>
+        </button>
+    </li>`;
     });
 
     html += `</ul><div id="dayContent" class="row"></div>`;
@@ -105,37 +119,58 @@ function renderDay(dayKey) {
 function renderTable() {
     const container = document.getElementById('scheduleContent');
 
+    // 1. Получаем уникальное время (строки)
     const times = [...new Set(cachedLessons.map(l => l.startTime))].sort();
-    const matrix = {};
+    
+    // 2. Определяем, какие колонки нам нужны. 
+    // Т.к. мы добавили даты, лучше сгруппировать по парам "День - Дата"
+    const activeDaysInLessons = [...new Set(cachedLessons.map(l => l.dayOfWeek))];
+    const columns = Object.entries(DAYS).filter(([key]) => activeDaysInLessons.includes(key));
 
-    times.forEach(t => matrix[t] = {});
-    cachedLessons.forEach(l => matrix[l.startTime][l.dayOfWeek] = l);
+    const matrix = {};
+    times.forEach(t => {
+        matrix[t] = {};
+        cachedLessons.forEach(l => {
+            if (l.startTime === t) {
+                // Если на один день и время несколько дат, берем первую найденную 
+                // или фильтруем cachedLessons заранее по нужной неделе
+                matrix[t][l.dayOfWeek] = l;
+            }
+        });
+    });
 
     let html = `
     <div class="table-responsive">
-    <table class="table table-bordered text-center">
-    <thead><tr><th>Время</th>`;
-
-    Object.entries(DAYS).forEach(([k, v]) => {
-        if (cachedLessons.some(l => l.dayOfWeek === k)) {
-            html += `<th>${v}</th>`;
-        }
+    <table class="table table-bordered align-middle text-center bg-white shadow-sm">
+    <thead class="table-light">
+        <tr>
+            <th style="width: 100px;">Время</th>`;
+    
+    columns.forEach(([key, label]) => {
+        // Находим дату для этого дня из пришедших данных
+        const sample = cachedLessons.find(l => l.dayOfWeek === key);
+        const dateStr = sample ? sample.lessonDate.split('-').reverse().slice(0,2).join('.') : '';
+        html += `<th>${label}<br><small class="text-muted fw-normal">${dateStr}</small></th>`;
     });
 
     html += `</tr></thead><tbody>`;
 
     times.forEach(time => {
-        html += `<tr><th>${time.slice(0,5)}</th>`;
+        html += `<tr><th class="table-light">${time.slice(0,5)}</th>`;
 
-        Object.keys(DAYS).forEach(day => {
-            if (!cachedLessons.some(l => l.dayOfWeek === day)) return;
-
-            const l = matrix[time][day];
-            html += l
-                ? `<td><b>${l.subject.name}</b><br>${l.teacher.fullName}<br>ауд. ${l.classroom.name}</td>`
-                : `<td class="text-muted">—</td>`;
+        columns.forEach(([dayKey]) => {
+            const l = matrix[time][dayKey];
+            if (l) {
+                html += `
+                <td class="p-2">
+                    <div class="fw-bold text-primary">${l.subject.name}</div>
+                    <div style="font-size: 0.85rem;">${l.teacher.fullName}</div>
+                    <span class="badge bg-light text-dark border mt-1">ауд. ${l.classroom.name}</span>
+                </td>`;
+            } else {
+                html += `<td class="text-muted bg-light" style="opacity: 0.5">—</td>`;
+            }
         });
-
         html += `</tr>`;
     });
 

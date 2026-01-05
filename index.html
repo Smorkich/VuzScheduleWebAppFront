@@ -42,6 +42,16 @@
                             <option value="" selected disabled>Сначала выберите курс</option>
                         </select>
                     </div>
+                    <div class="col-md-4">
+    <label class="form-label">Неделя</label>
+    <div class="btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="weekOffset" id="weekCurrent" value="0" checked>
+        <label class="btn btn-outline-primary" for="weekCurrent">Текущая</label>
+
+        <input type="radio" class="btn-check" name="weekOffset" id="weekNext" value="1">
+        <label class="btn btn-outline-primary" for="weekNext">Следующая</label>
+    </div>
+</div>
                     <div class="col-md-4 d-flex align-items-end">
                         <button id="showBtn" class="btn btn-primary w-100" disabled>Показать расписание</button>
                     </div>

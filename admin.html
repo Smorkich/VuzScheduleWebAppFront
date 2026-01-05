@@ -49,7 +49,11 @@ if (!token) {
         <option value="">Выберите группу</option>
     </select>
 </div>
-        <button class="btn btn-primary" onclick="openCreateModal()">
+<div class="col-md-6">
+            <label class="form-label">Дата (понедельник недели)</label>
+            <input type="date" class="form-control" id="lessonDateFilter">
+        </div>
+        <button id="addRecordBtn" class="btn btn-primary" onclick="openCreateModal()">
             <i class="bi bi-plus-lg me-2"></i>Добавить запись
         </button>
     </div>
@@ -77,24 +81,25 @@ if (!token) {
             </div>
             <div class="modal-body">
                 <form id="lessonForm">
+                    <input type="hidden" name="id" id="formLessonId">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Группа</label>
-                            <select class="form-select" name="group" id="formGroup" required></select>
+                            <select class="form-select" name="groupId" id="formGroup" required></select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Предмет</label>
-                            <select class="form-select" name="subject" id="formSubject" required></select>
+                            <select class="form-select" name="subjectId" id="formSubject" required></select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Преподаватель</label>
-                            <select class="form-select" name="teacher" id="formTeacher" required></select>
+                            <select class="form-select" name="teacherId" id="formTeacher" required></select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Аудитория</label>
-                            <select class="form-select" name="classroom" id="formClassroom" required></select>
+                            <select class="form-select" name="classroomId" id="formClassroom" required></select>
                         </div>
-                        <div class="col-md-4">
+                        <!-- <div class="col-md-4">
                             <label class="form-label">День недели</label>
                             <select class="form-select" name="dayOfWeek">
                                 <option value="MONDAY">Понедельник</option>
@@ -104,7 +109,11 @@ if (!token) {
                                 <option value="FRIDAY">Пятница</option>
                                 <option value="SATURDAY">Суббота</option>
                             </select>
-                        </div>
+                        </div> -->
+                        <div class="col-md-12 mb-3">
+    <label class="form-label">Дата занятия</label>
+    <input type="date" class="form-control" name="lessonDate" id="modalDate" required>
+</div>
                         <div class="col-md-4">
                             <label class="form-label">Начало</label>
                             <input type="time" class="form-control" name="startTime" required>
