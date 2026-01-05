@@ -11,8 +11,7 @@ document.getElementById('lessonDateFilter').addEventListener('change', async () 
 
 async function switchTab(tab) {
     currentTab = tab;
-    
-    
+
     // 1. Меняем заголовок страницы
     document.getElementById('pageTitle').innerText = tableConfigs[tab].title;
     
@@ -27,20 +26,25 @@ async function switchTab(tab) {
 
     renderTableHead(tab);
 
-   const filters = document.getElementById('lessonFilters');
+   //const filters = document.getElementById('lessonFilters');
+   const groupFilter = document.getElementById('lessonFilters');
+const dateBlock = document.getElementById('lessonDateBlock');
+
     const addBtn = document.getElementById('addRecordBtn'); // Используем ID
 
-    if (tab === 'lessons') {
-        filters.classList.remove('d-none');
-        addBtn.innerText = "Добавить занятие";
-        addBtn.disabled = false; // На всякий случай
-        await loadGroupsForLessons();
-    } else {
-        filters.classList.add('d-none');
-        addBtn.innerText = `Добавить: ${tableConfigs[tab].title.toLowerCase()}`;
-        selectedGroupId = null;
-        await refreshTable();
-    }
+if (tab === 'lessons') {
+    groupFilter.classList.remove('d-none');
+    dateBlock.classList.remove('d-none');
+
+    addBtn.innerHTML = '<i class="bi bi-plus-lg me-2"></i>Добавить занятие';
+    await loadGroupsForLessons();
+} else {
+    groupFilter.classList.add('d-none');
+    dateBlock.classList.add('d-none');
+
+    addBtn.innerHTML = `<i class="bi bi-plus-lg me-2"></i>Добавить`;
+    selectedGroupId = null;
+}
 }
 
 document.getElementById('lessonGroupSelect')
@@ -110,31 +114,7 @@ async function handleDelete(entity, id) {
     }
 }
 
-// Загрузка списков для выпадающих меню в модалке
-async function openCreateModal() {
-    const form = document.getElementById('lessonForm');
-    const lessonIdInput = document.getElementById('formLessonId');
-    
-    if (!form || !lessonIdInput) {
-        console.error("Форма или поле ID не найдены в DOM");
-        return;
-    }
 
-    form.reset(); 
-    lessonIdInput.value = ""; 
-    document.querySelector('#lessonModal .modal-title').innerText = "Добавить занятие";
-
-    if (currentTab === 'lessons') {
-        try {
-            await prepareModalSelects();
-            lessonModal.show();
-        } catch (e) {
-            alert("Ошибка при подготовке формы: " + e.message);
-        }
-    } else {
-        alert("Добавление для секции " + currentTab + " пока не реализовано");
-    }
-}
 
 function updateSelect(id, items, isPerson = false) {
     const select = document.getElementById(id);
@@ -263,13 +243,3 @@ async function prepareModalSelects() {
     updateSelect('formSubject', subjects);
     updateSelect('formClassroom', classrooms);
 }
-
-// document.getElementById('modalDate').addEventListener('change', function(e) {
-//     const date = new Date(e.target.value);
-//     const dayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
-//     const dayOfWeek = dayNames[date.getDay()];
-    
-//     // Автоматически ставим нужный DayOfWeek в селекте
-//     const daySelect = document.querySelector('select[name="dayOfWeek"]');
-//     if (daySelect) daySelect.value = dayOfWeek;
-// });

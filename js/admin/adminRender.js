@@ -6,6 +6,7 @@ function renderTableHead(entity) {
 }
 
 function renderRow(entity, item) {
+    // 1. ЗАНЯТИЯ - с кнопками редактирования и удаления
     if (entity === 'lessons') {
         return `
             <tr>
@@ -25,7 +26,24 @@ function renderRow(entity, item) {
             </tr>`;
     }
 
-    // 2. Обработка ПРЕПОДАВАТЕЛЕЙ (у них обычно нет поля name, есть ФИО)
+    // 2. ГРУППЫ - с кнопками редактирования и удаления
+    if (entity === 'groups') {
+        return `
+            <tr>
+                <td>${item.name || '—'}</td>
+                <td>${item.course || '-'}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="openGroupModal(${item.id})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="handleDelete('groups', ${item.id})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>`;
+    }
+
+    // 3. ПРЕПОДАВАТЕЛИ - с кнопками редактирования и удаления
     if (entity === 'teachers') {
         const fullName = item.fullName || `${item.lastName || ''} ${item.firstName || ''}`;
         return `
@@ -33,6 +51,9 @@ function renderRow(entity, item) {
                 <td>${fullName}</td>
                 <td>${item.department || '-'}</td>
                 <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="openTeacherModal(${item.id})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
                     <button class="btn btn-sm btn-outline-danger" onclick="handleDelete('teachers', ${item.id})">
                         <i class="bi bi-trash"></i>
                     </button>
@@ -40,15 +61,38 @@ function renderRow(entity, item) {
             </tr>`;
     }
 
-    // 3. Обработка ВСЕГО ОСТАЛЬНОГО (Группы, Предметы, Аудитории)
-    return `
-        <tr>
-            <td>${item.name || '—'}</td>
-            <td>${item.course || '-'}</td>
-            <td class="text-end">
-                <button class="btn btn-sm btn-outline-danger" onclick="handleDelete('${entity}', ${item.id})">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </td>
-        </tr>`;
+    // 4. ПРЕДМЕТЫ - с кнопками редактирования и удаления
+    if (entity === 'subjects') {
+        return `
+            <tr>
+                <td>${item.name || '—'}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="openSubjectModal(${item.id})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="handleDelete('subjects', ${item.id})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>`;
+    }
+
+    // 5. АУДИТОРИИ - с кнопками редактирования и удаления
+    if (entity === 'classrooms') {
+        return `
+            <tr>
+                <td>${item.name || '—'}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="openClassroomModal(${item.id})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="handleDelete('classrooms', ${item.id})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>`;
+    }
+
+    // Fallback - не должен использоваться
+    return `<tr><td colspan="5">Неизвестная сущность: ${entity}</td></tr>`;
 }
