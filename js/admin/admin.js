@@ -5,8 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const dateInput = document.getElementById('lessonDateFilter');
     if (dateInput) dateInput.value = today;
 });
-document.getElementById('lessonDateFilter').addEventListener('change', async () => {
-    await refreshTable();
+document.addEventListener('DOMContentLoaded', () => {
+    const dateFilter = document.getElementById('lessonDateFilter');
+    if (dateFilter) {
+        dateFilter.addEventListener('change', async () => {
+            await refreshTable();
+        });
+    }
 });
 
 async function switchTab(tab) {
@@ -45,6 +50,7 @@ if (tab === 'lessons') {
     addBtn.innerHTML = `<i class="bi bi-plus-lg me-2"></i>Добавить`;
     selectedGroupId = null;
 }
+await refreshTable();
 }
 
 document.getElementById('lessonGroupSelect')
