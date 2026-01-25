@@ -37,13 +37,23 @@ if (!token) {
         <li><a href="#" class="nav-link" onclick="switchTab('classrooms')"><i class="bi bi-door-open me-2"></i>Аудитории</a></li>
     </ul>
     <hr>
-    <button class="btn btn-danger btn-sm">Выйти</button>
+    <button class="btn btn-danger btn-sm" id="logout-btn" onclick="logout()">Выйти</button>
 </div>
 
 <div id="main-content">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 id="pageTitle">Управление расписанием</h2>
-        <button class="btn btn-primary" onclick="openCreateModal()">
+        <div id="lessonFilters" class="mb-3 d-none">
+    <label class="form-label">Группа</label>
+    <select class="form-select" id="lessonGroupSelect">
+        <option value="">Выберите группу</option>
+    </select>
+</div>
+<div id="lessonDateBlock" class="col-md-4 d-none">
+    <label class="form-label">Дата (понедельник недели)</label>
+    <input type="date" class="form-control" id="lessonDateFilter">
+</div>
+        <button id="addRecordBtn" class="btn btn-primary" onclick="openCreateModal()">
             <i class="bi bi-plus-lg me-2"></i>Добавить запись
         </button>
     </div>
@@ -71,34 +81,28 @@ if (!token) {
             </div>
             <div class="modal-body">
                 <form id="lessonForm">
+                    <input type="hidden" name="id" id="formLessonId">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Группа</label>
-                            <select class="form-select" name="group" id="formGroup" required></select>
+                            <select class="form-select" name="groupId" id="formGroup" required></select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Предмет</label>
-                            <select class="form-select" name="subject" id="formSubject" required></select>
+                            <select class="form-select" name="subjectId" id="formSubject" required></select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Преподаватель</label>
-                            <select class="form-select" name="teacher" id="formTeacher" required></select>
+                            <select class="form-select" name="teacherId" id="formTeacher" required></select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Аудитория</label>
-                            <select class="form-select" name="classroom" id="formClassroom" required></select>
+                            <select class="form-select" name="classroomId" id="formClassroom" required></select>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">День недели</label>
-                            <select class="form-select" name="dayOfWeek">
-                                <option value="MONDAY">Понедельник</option>
-                                <option value="TUESDAY">Вторник</option>
-                                <option value="WEDNESDAY">Среда</option>
-                                <option value="THURSDAY">Четверг</option>
-                                <option value="FRIDAY">Пятница</option>
-                                <option value="SATURDAY">Суббота</option>
-                            </select>
-                        </div>
+                        <div class="col-md-12 mb-3">
+    <label class="form-label">Дата занятия</label>
+    <input type="date" class="form-control" name="lessonDate" id="modalDate" required>
+</div>
                         <div class="col-md-4">
                             <label class="form-label">Начало</label>
                             <input type="time" class="form-control" name="startTime" required>
@@ -121,94 +125,125 @@ if (!token) {
         </div>
     </div>
 </div>
+<div class="modal fade" id="groupModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Группа</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="groupForm">
+                    <input type="hidden" id="formGroupId">
+                    <div class="mb-3">
+                        <label class="form-label">Название группы *</label>
+                        <input type="text" class="form-control" name="name" id="formGroupName" required placeholder="Например: ИВТ-21">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Курс</label>
+                        <input type="number" class="form-control" name="course" id="formGroupCourse" min="1" max="6" placeholder="1-6">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveGroup()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для ПРЕПОДАВАТЕЛЕЙ -->
+<div class="modal fade" id="teacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Преподаватель</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="teacherForm">
+                    <input type="hidden" id="formTeacherId">
+                    <div class="mb-3">
+                        <label class="form-label">ФИО *</label>
+                        <input type="text" class="form-control" name="fullName" id="formTeacherFullName" required placeholder="Иванов Иван Иванович">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Кафедра</label>
+                        <input type="text" class="form-control" name="department" id="formTeacherDepartment" placeholder="Кафедра информатики">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveTeacher()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для ПРЕДМЕТОВ -->
+<div class="modal fade" id="subjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Предмет</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="subjectForm">
+                    <input type="hidden" id="formSubjectId">
+                    <div class="mb-3">
+                        <label class="form-label">Название предмета *</label>
+                        <input type="text" class="form-control" name="name" id="formSubjectName" required placeholder="Например: Математика">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveSubject()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для АУДИТОРИЙ -->
+<div class="modal fade" id="classroomModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Аудитория</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="classroomForm">
+                    <input type="hidden" id="formClassroomId">
+                    <div class="mb-3">
+                        <label class="form-label">Номер/название аудитории *</label>
+                        <input type="text" class="form-control" name="name" id="formClassroomName" required placeholder="Например: 301 или Лаборатория-1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveClassroom()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Имитация API и текущего состояния
-    let currentTab = 'lessons';
-    const API_BASE = '/api/v1'; // Ваш будущий URL
 
-    // Конфигурация полей для таблиц
-    const tableConfigs = {
-        lessons: { title: 'Расписание', cols: ['Группа', 'Предмет', 'Преподаватель', 'Время', 'Аудитория'] },
-        groups: { title: 'Группы', cols: ['Название', 'Курс'] },
-        teachers: { title: 'Преподаватели', cols: ['ФИО', 'Кафедра'] },
-        subjects: { title: 'Предметы', cols: ['Название'] },
-        classrooms: { title: 'Аудитории', cols: ['Название'] }
-    };
+<script src="/js/common/jwt.js"></script>
+<script src="/js/common/login.js"></script>
+<script src="/js/common/authFetch.js"></script>
+<script src="/js/common/api.js"></script>
 
-    function switchTab(tab) {
-        currentTab = tab;
-        // Обновляем UI
-        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-        event.target.closest('.nav-link').classList.add('active');
-        document.getElementById('pageTitle').innerText = tableConfigs[tab].title;
-        
-        renderTableHead(tableConfigs[tab].cols);
-        loadData(tab);
-    }
-
-    function renderTableHead(cols) {
-        let html = '<tr>';
-        cols.forEach(c => html += `<th>${c}</th>`);
-        html += '<th class="text-end">Действия</th></tr>';
-        document.getElementById('tableHead').innerHTML = html;
-    }
-
-    // Загрузка данных (заглушка)
-    async function loadData(entity) {
-        console.log(`Запрос к ${API_BASE}/${entity}`);
-        const tbody = document.getElementById('tableBody');
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Загрузка...</td></tr>';
-
-        // Имитация задержки сети и данных
-        setTimeout(() => {
-            tbody.innerHTML = ''; // Очищаем
-            // Пример отрисовки одной строки
-            const row = `<tr>
-                <td>ИВТ-11</td>
-                <td>Математика</td>
-                <td>Иванов И.И.</td>
-                <td>Пн, 09:00</td>
-                <td>402</td>
-                <td class="text-end">
-                    <button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${entity}', 1)"><i class="bi bi-trash"></i></button>
-                </td>
-            </tr>`;
-            tbody.innerHTML = row;
-        }, 500);
-    }
-
-    function openCreateModal() {
-        if(currentTab === 'lessons') {
-            const modal = new bootstrap.Modal(document.getElementById('lessonModal'));
-            // Здесь нужно загрузить списки групп, учителей и т.д. в select-ы
-            modal.show();
-        } else {
-            alert('Модалки для других сущностей делаются по аналогии');
-        }
-    }
-
-    function deleteItem(entity, id) {
-        if(confirm('Удалить эту запись?')) {
-            console.log(`DELETE ${API_BASE}/${entity}/${id}`);
-            loadData(entity); // Обновить таблицу
-        }
-    }
-
-    function saveLesson() {
-        const form = document.getElementById('lessonForm');
-        const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
-        
-        console.log('Отправка на бэкенд:', data);
-        bootstrap.Modal.getInstance(document.getElementById('lessonModal')).hide();
-        // fetch(url, { method: 'POST', body: JSON.stringify(data) ... })
-    }
-
-    // Инициализация при загрузке
-    document.addEventListener('DOMContentLoaded', () => switchTab('lessons'));
-</script>
+<script src="/js/admin/adminState.js"></script>
+<!-- <script src="/js/admin/adminApi.js"></script> -->
+<script src="/js/admin/adminRender.js"></script>
+<script src="/js/admin/admin.js"></script>
+<script src="/js/admin/adminModals.js"></script>
 </body>
 </html>
